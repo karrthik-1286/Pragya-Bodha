@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-error: #dc2626;
+  --color-navy: #0f172a;
+  
+  --radius-card: 12px;
+  --radius-ctl: 8px;
+}
+
+@layer base {
+  :root {
+    --bg: #fafbfc;
+    --card: #ffffff;
+    --border: #e5e7eb;
+    --text: #111827;
+    --text-2: #6b7280;
+    --blue-bg: #eff6ff;
+    --yellow-bg: #fffbeb;
+    --yellow-bd: #fde68a;
+  }
+
+  body {
+    @apply antialiased bg-[var(--bg)] text-[var(--text)] font-sans;
+    line-height: 1.5;
+  }
+
+  h1, h2, h3 {
+    @apply font-semibold tracking-tight;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-[var(--card)] border border-[var(--border)] rounded-[var(--radius-card)] p-6;
+  }
+
+  .btn {
+    @apply px-4 py-2.5 rounded-[var(--radius-ctl)] font-medium inline-flex items-center justify-center gap-2 transition-all duration-150 active:scale-95 disabled:opacity-55 disabled:cursor-not-allowed;
+  }
+
+  .btn-primary {
+    @apply bg-primary text-white hover:brightness-95;
+  }
+
+  .btn-ghost {
+    @apply text-[var(--text-2)] px-3 py-2 rounded-[var(--radius-ctl)] hover:bg-gray-100;
+  }
+
+  .btn-subtle {
+    @apply bg-gray-100 text-[var(--text)] hover:bg-gray-200;
+  }
+
+  .input, .select {
+    @apply w-full px-3 py-2.5 border border-[var(--border)] rounded-[var(--radius-ctl)] bg-white text-[var(--text)] outline-none transition-all duration-150 focus:border-primary focus:ring-2 focus:ring-primary/25;
+  }
+
+  .label {
+    @apply font-medium mb-1.5 block text-gray-700;
+  }
+
+  .badge {
+    @apply px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700;
+  }
+
+  .progress {
+    @apply h-2 bg-gray-100 rounded-full overflow-hidden;
+  }
+
+  .progress > span {
+    @apply block h-full bg-primary rounded-full transition-all duration-300;
+  }
+
+  .metric-val {
+    @apply text-3xl font-semibold tracking-tight;
+  }
+
+  /* Custom planner layout */
+  .planner {
+    @apply grid grid-cols-1 md:grid-cols-[320px_1fr] gap-8;
+  }
+
+  .nav-btn {
+    @apply w-full flex items-center gap-3 px-4 py-2.5 my-0.5 rounded-lg text-gray-600 text-left relative transition-colors;
+  }
+
+  .nav-btn:hover {
+    @apply bg-gray-50;
+  }
+
+  .nav-btn.active {
+    @apply bg-[var(--blue-bg)] text-primary font-medium;
+  }
+
+  .nav-btn.active::before {
+    @apply content-[''] absolute left-0 top-1.5 bottom-1.5 w-0.75 bg-primary rounded-sm;
+  }
+}
+
