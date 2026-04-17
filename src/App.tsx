@@ -393,8 +393,16 @@ function Dashboard({ profile, setProfile, allocation, user }: any) {
                   <input 
                     className="input pl-7" 
                     type="number"
+                    min="1"
+                    step="1"
                     value={income} 
-                    onChange={e => setProfile((p: any) => ({ ...p, income: +e.target.value }))}
+                    onKeyDown={(e) => {
+                      if (["e", "E", "+", "-", "."].includes(e.key)) e.preventDefault();
+                    }}
+                    onChange={e => {
+                      const val = Math.max(1, Math.floor(+e.target.value));
+                      setProfile((p: any) => ({ ...p, income: val }));
+                    }}
                   />
                 </div>
               </div>
@@ -405,8 +413,16 @@ function Dashboard({ profile, setProfile, allocation, user }: any) {
                   <input 
                     className="input pl-7" 
                     type="number"
+                    min="1"
+                    step="1"
                     value={invest} 
-                    onChange={e => setProfile((p: any) => ({ ...p, invest: +e.target.value }))}
+                    onKeyDown={(e) => {
+                      if (["e", "E", "+", "-", "."].includes(e.key)) e.preventDefault();
+                    }}
+                    onChange={e => {
+                      const val = Math.max(1, Math.floor(+e.target.value));
+                      setProfile((p: any) => ({ ...p, invest: val }));
+                    }}
                   />
                 </div>
               </div>
@@ -851,11 +867,37 @@ function ProfileSettings({ profile, setProfile, user, showToast }: any) {
             </div>
             <div>
               <label className="label">Monthly Income (₹)</label>
-              <input className="input" type="number" value={profile.income} onChange={e => setProfile({ ...profile, income: +e.target.value })} />
+              <input 
+                className="input" 
+                type="number" 
+                min="1"
+                step="1"
+                value={profile.income} 
+                onKeyDown={(e) => {
+                  if (["e", "E", "+", "-", "."].includes(e.key)) e.preventDefault();
+                }}
+                onChange={e => {
+                  const val = Math.max(1, Math.floor(+e.target.value));
+                  setProfile({ ...profile, income: val });
+                }} 
+              />
             </div>
             <div>
               <label className="label">Monthly Investment (₹)</label>
-              <input className="input" type="number" value={profile.invest} onChange={e => setProfile({ ...profile, invest: +e.target.value })} />
+              <input 
+                className="input" 
+                type="number" 
+                min="1"
+                step="1"
+                value={profile.invest} 
+                onKeyDown={(e) => {
+                  if (["e", "E", "+", "-", "."].includes(e.key)) e.preventDefault();
+                }}
+                onChange={e => {
+                  const val = Math.max(1, Math.floor(+e.target.value));
+                  setProfile({ ...profile, invest: val });
+                }} 
+              />
             </div>
             <div className="pt-4">
               <button 
