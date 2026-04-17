@@ -110,11 +110,11 @@ export default function App() {
 
   const [page, setPage] = useState<Page>('dashboard');
   const [user, setUser] = useState({ name: 'User', email: '', uid: '' });
-  const [profile, setProfile] = useState({ age: 22, income: 116667, invest: 20000, risk: 'Medium' as Risk });
+  const [profile, setProfile] = useState({ age: 18, income: "0", invest: "0", risk: 'Low' as Risk });
   const [goals, setGoals] = useState<Goal[]>([]);
   const [toast, setToast] = useState<string | null>(null);
 
-  // Listen to Auth State
+  // Listen to Auth Stat
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (firebaseUser) => {
       if (firebaseUser) {
@@ -340,7 +340,10 @@ function NavItem({ icon, label, active, onClick }: { icon: React.ReactNode, labe
 // --- Page Sections ---
 
 function Dashboard({ profile, setProfile, allocation, user }: any) {
-  const { income, invest, age, risk } = profile;
+  const income = profile.income === "" ? 0 : +profile.income;
+  const invest = profile.invest === "" ? 0 : +profile.invest;
+  const age = profile.age;
+  const risk = profile.risk;
   
   const i = allocation.blended / 100 / 12, n = 60;
   const projection = invest * (((Math.pow(1 + i, n) - 1) / i) * (1 + i));
@@ -393,14 +396,14 @@ function Dashboard({ profile, setProfile, allocation, user }: any) {
                   <input 
                     className="input pl-7" 
                     type="number"
-                    min="1"
+                    min="0"
                     step="1"
                     value={income} 
                     onKeyDown={(e) => {
                       if (["e", "E", "+", "-", "."].includes(e.key)) e.preventDefault();
                     }}
                     onChange={e => {
-                      const val = Math.max(1, Math.floor(+e.target.value));
+                      const val = e.target.value === "" ? "" : Math.max(0, Math.floor(+e.target.value));
                       setProfile((p: any) => ({ ...p, income: val }));
                     }}
                   />
@@ -413,14 +416,14 @@ function Dashboard({ profile, setProfile, allocation, user }: any) {
                   <input 
                     className="input pl-7" 
                     type="number"
-                    min="1"
+                    min="0"
                     step="1"
                     value={invest} 
                     onKeyDown={(e) => {
                       if (["e", "E", "+", "-", "."].includes(e.key)) e.preventDefault();
                     }}
                     onChange={e => {
-                      const val = Math.max(1, Math.floor(+e.target.value));
+                      const val = e.target.value === "" ? "" : Math.max(0, Math.floor(+e.target.value));
                       setProfile((p: any) => ({ ...p, invest: val }));
                     }}
                   />
@@ -870,14 +873,14 @@ function ProfileSettings({ profile, setProfile, user, showToast }: any) {
               <input 
                 className="input" 
                 type="number" 
-                min="1"
+                min="0"
                 step="1"
                 value={profile.income} 
                 onKeyDown={(e) => {
                   if (["e", "E", "+", "-", "."].includes(e.key)) e.preventDefault();
                 }}
                 onChange={e => {
-                  const val = Math.max(1, Math.floor(+e.target.value));
+                  const val = e.target.value === "" ? "" : Math.max(0, Math.floor(+e.target.value));
                   setProfile({ ...profile, income: val });
                 }} 
               />
@@ -887,14 +890,14 @@ function ProfileSettings({ profile, setProfile, user, showToast }: any) {
               <input 
                 className="input" 
                 type="number" 
-                min="1"
+                min="0"
                 step="1"
                 value={profile.invest} 
                 onKeyDown={(e) => {
                   if (["e", "E", "+", "-", "."].includes(e.key)) e.preventDefault();
                 }}
                 onChange={e => {
-                  const val = Math.max(1, Math.floor(+e.target.value));
+                  const val = e.target.value === "" ? "" : Math.max(0, Math.floor(+e.target.value));
                   setProfile({ ...profile, invest: val });
                 }} 
               />
