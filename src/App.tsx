@@ -16,7 +16,8 @@ import {
   Building2,
   CalendarDays,
   CheckCircle2,
-  MoreVertical
+  MoreVertical,
+  X
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { clsx, type ClassValue } from 'clsx';
@@ -75,8 +76,22 @@ const BLOGS = [
     tag: 'BLOG',
     content: `<h3>Why SIPs Fail</h3><p>Systematic Investment Plans work because of rupee-cost averaging and compounding. Yet Indian investors redeem early, often during market dips. This single behavior can reduce final wealth by 30-40%.</p><h4>Three Common Errors</h4><ul><li><strong>Stopping in bear markets:</strong> You buy more units when prices fall. Pausing SIPs destroys the averaging benefit.</li><li><strong>Chasing last year's top fund:</strong> Performance is cyclical. Stick to consistent large-cap or flexi-cap funds for core allocation.</li><li><strong>No step-up:</strong> Increase SIP by 10% yearly as income grows.</li></ul>`
   },
-  { id: 2, title: 'Emergency Fund: Your Financial Airbag', excerpt: '3–6 months expenses in liquid funds can prevent debt spirals.', time: '4 min', tag: 'BLOG' },
-  { id: 3, title: 'Term Insurance at 28 vs 38', excerpt: 'Same cover, double premium. Age is your biggest discount.', time: '5 min', tag: 'BLOG' }
+  { 
+    id: 2, 
+    title: 'Emergency Fund: Your Financial Airbag', 
+    excerpt: '3–6 months expenses in liquid funds can prevent debt spirals.', 
+    time: '4 min', 
+    tag: 'BLOG',
+    content: `<h3>The Real Safety Net</h3><p>Before equities, build liquidity. Job loss, medical bills, or family needs should not force you to break investments at a loss.</p><ul><li>Target 6 months of essential expenses</li><li>Park in liquid mutual funds or high-yield savings, not FDs</li><li>Refill immediately after use</li></ul>`
+  },
+  { 
+    id: 3, 
+    title: 'Term Insurance at 28 vs 38', 
+    excerpt: 'Same cover, double premium. Age is your biggest discount.', 
+    time: '5 min', 
+    tag: 'BLOG',
+    content: `<h3>Buy Early, Save Big</h3><p>Term insurance premiums are fixed for life based on the age you buy. Starting at 25 instead of 35 can save you lakhs over the policy term.</p><h4>Key Features</h4><ul><li>High coverage for low premiums</li><li>No maturity value (pure protection)</li><li>Critical illness add-ons recommended</li></ul>`
+  }
 ];
 
 const SCHEMES = [
@@ -673,6 +688,9 @@ function CalcSlider({ label, min, max, step, val, unit = '', onChange }: any) {
 }
 
 function Learn() {
+  const [selectedBlog, setSelectedBlog] = useState<any>(null);
+  const [selectedScheme, setSelectedScheme] = useState<any>(null);
+
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -685,7 +703,12 @@ function Learn() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {BLOGS.map(b => (
-          <motion.div whileHover={{ y: -4 }} key={b.id} className="card flex flex-col cursor-pointer group">
+          <motion.div 
+            whileHover={{ y: -4 }} 
+            key={b.id} 
+            onClick={() => setSelectedBlog(b)}
+            className="card flex flex-col cursor-pointer group"
+          >
             <div className="text-[10px] font-extrabold text-primary tracking-widest mb-2">BLOG • {b.time} READ</div>
             <h3 className="text-lg font-bold mb-2 group-hover:text-primary transition-colors">{b.title}</h3>
             <p className="text-sm text-gray-500 leading-relaxed mb-6 flex-1">{b.excerpt}</p>
@@ -703,10 +726,89 @@ function Learn() {
             <h3 className="font-bold mb-1">{s.name}</h3>
             <div className="text-xs text-emerald-600 font-bold mb-3">{s.stat}</div>
             <p className="text-xs text-gray-500 line-clamp-2 mb-4">{s.benefit}</p>
-            <button className="text-xs font-bold text-primary hover:underline">View Summary</button>
+            <button 
+              onClick={() => setSelectedScheme(s)}
+              className="text-xs font-bold text-primary hover:underline"
+            >
+              View Summary
+            </button>
           </div>
         ))}
       </div>
+
+      <AnimatePresence>
+        {(selectedBlog || selectedScheme) && (
+          <div className="fixed inset-0 z-[150] flex items-center justify-center p-4">
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => { setSelectedBlog(null); setSelectedScheme(null); }}
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            />
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+            >
+              <div className="p-6 border-b flex items-center justify-between">
+                <h2 className="text-xl font-bold">
+                  {selectedBlog ? selectedBlog.title : selectedScheme.name}
+                </h2>
+                <button 
+                  onClick={() => { setSelectedBlog(null); setSelectedScheme(null); }}
+                  className="p-2 hover:bg-gray-100 rounded-lg text-gray-500"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="p-8 overflow-y-auto">
+                {selectedBlog && (
+                  <div 
+                    className="prose prose-slate max-w-none"
+                    dangerouslySetInnerHTML={{ __html: selectedBlog.content }} 
+                  />
+                )}
+                {selectedScheme && (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="p-4 bg-gray-50 rounded-xl">
+                        <div className="text-xs text-gray-500 font-bold uppercase mb-1">Interest Rate</div>
+                        <div className="text-lg font-bold text-primary">{selectedScheme.rate}</div>
+                      </div>
+                      <div className="p-4 bg-gray-50 rounded-xl">
+                        <div className="text-xs text-gray-500 font-bold uppercase mb-1">Lock-in Period</div>
+                        <div className="text-lg font-bold text-primary">{selectedScheme.lock}</div>
+                      </div>
+                      <div className="p-4 bg-gray-50 rounded-xl">
+                        <div className="text-xs text-gray-500 font-bold uppercase mb-1">Tax Treatment</div>
+                        <div className="text-lg font-bold text-primary">{selectedScheme.tax}</div>
+                      </div>
+                      <div className="p-4 bg-gray-50 rounded-xl">
+                        <div className="text-xs text-gray-500 font-bold uppercase mb-1">Investment Limit</div>
+                        <div className="text-lg font-bold text-primary">{selectedScheme.limit}</div>
+                      </div>
+                    </div>
+                    <div className="p-4 bg-emerald-50 rounded-xl">
+                      <div className="text-xs text-emerald-600 font-bold uppercase mb-1">Key Benefit</div>
+                      <div className="text-sm text-emerald-900 font-medium">{selectedScheme.benefit}</div>
+                    </div>
+                  </div>
+                )}
+              </div>
+              <div className="p-6 border-t bg-gray-50 flex justify-end">
+                <button 
+                  onClick={() => { setSelectedBlog(null); setSelectedScheme(null); }}
+                  className="btn btn-primary"
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }
