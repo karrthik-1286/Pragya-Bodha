@@ -91,13 +91,40 @@ const BLOGS = [
     time: '5 min', 
     tag: 'BLOG',
     content: `<h3>Buy Early, Save Big</h3><p>Term insurance premiums are fixed for life based on the age you buy. Starting at 25 instead of 35 can save you lakhs over the policy term.</p><h4>Key Features</h4><ul><li>High coverage for low premiums</li><li>No maturity value (pure protection)</li><li>Critical illness add-ons recommended</li></ul>`
+  },
+  {
+    id: 4,
+    title: 'The Magic of Compounding',
+    excerpt: 'Albert Einstein called it the eighth wonder of the world. See why time is your greatest asset.',
+    time: '7 min',
+    tag: 'BLOG',
+    content: `<h3>The Infinite Power of Time</h3><p>Compounding is the process where the value of an investment increases because the earnings on an investment, both capital gains and interest, earn interest as time passes.</p><h4>Why Starting Early Matters</h4><p>An investor starting at 20 with ₹5,000/month will have significantly more wealth at 60 than someone starting at 30 with ₹15,000/month, despite the latter investing more total capital.</p><ul><li><strong>Reinvest Dividends:</strong> Don't withdraw small gains; let them grow.</li><li><strong>Consistency:</strong> Even small amounts, if invested regularly, lead to huge results.</li><li><strong>Patience:</strong> The biggest gains happen in the final 20% of the time period.</li></ul>`
+  },
+  {
+    id: 5,
+    title: 'Equity vs Debt: Finding Balance',
+    excerpt: 'Asset allocation is the only free lunch in investing. Learn how to mix risk and stability.',
+    time: '6 min',
+    tag: 'BLOG',
+    content: `<h3>Mastering Asset Allocation</h3><p>Equities provide growth but come with volatility. Debt provides stability but lower returns. A balanced portfolio is key to surviving market crashes.</p><h4>The 100 Minus Age Rule</h4><p>A classic thumb rule is to keep (100 - Your Age)% in equities and the rest in debt. At 25, you could have 75% in equity. At 50, you might want 50%.</p><ul><li><strong>Rebalancing:</strong> Once a year, sell some gainers and buy underperformers to maintain your target ratio.</li><li><strong>Diversification:</strong> Spread your equity across Large, Mid, and Small caps.</li><li><strong>Debt for Goals:</strong> Use debt instruments for goals less than 3 years away.</li></ul>`
+  },
+  {
+    id: 6,
+    title: 'The Debt Trap: Exit Strategy',
+    excerpt: 'Credit card interest can be as high as 40%. Learn how to clear loans and build credit.',
+    time: '8 min',
+    tag: 'BLOG',
+    content: `<h3>Breaking Free from Debt</h3><p>Consumer debt is a wealth-killer. High-interest credit cards and personal loans can swallow your entire savings potential.</p><h4>The Snowball vs Avalanche Method</h4><ul><li><strong>Avalanche:</strong> Pay off the highest interest loan first (mathematically superior).</li><li><strong>Snowball:</strong> Pay off the smallest loan first (psychologically motivating).</li></ul><p>Never take a loan to invest in the stock market. Ensure your total EMI is less than 40% of your take-home pay.</p>`
   }
 ];
 
 const SCHEMES = [
   { id: 1, name: 'Public Provident Fund (PPF)', stat: '7.1% • Tax-free', benefit: '15-year sovereign savings with EEE tax status', rate: '7.1%', lock: '15 yrs', tax: 'EEE', limit: '₹1.5L/yr' },
   { id: 2, name: 'Sukanya Samriddhi Yojana', stat: '8.2% • Girl child', benefit: 'Highest small-savings rate for daughters', rate: '8.2%', lock: '21 yrs', tax: 'EEE', limit: '₹1.5L/yr' },
-  { id: 3, name: 'NPS Tier I', stat: 'Market-linked • 80CCD', benefit: 'Low-cost retirement with equity option', rate: '9-12% est', lock: 'Till 60', tax: 'EET', limit: 'No limit' }
+  { id: 3, name: 'NPS Tier I', stat: 'Market-linked • 80CCD', benefit: 'Low-cost retirement with equity option', rate: '9-12% est', lock: 'Till 60', tax: 'EET', limit: 'No limit' },
+  { id: 4, name: 'Post Office Monthly Income (MIS)', stat: '7.4% • Regular Income', benefit: 'Guaranteed monthly returns for safe investors', rate: '7.4%', lock: '5 yrs', tax: 'Taxable', limit: '₹9L/single' },
+  { id: 5, name: 'Kisan Vikas Patra (KVP)', stat: '7.5% • Double Money', benefit: 'Investment doubles in 115 months with sovereign guarantee', rate: '7.5%', lock: '30 mths+', tax: 'Taxable', limit: 'No limit' },
+  { id: 6, name: 'Senior Citizens Savings (SCSS)', stat: '8.2% • For Retirees', benefit: 'Secure high-interest scheme for individuals above 60', rate: '8.2%', lock: '5 yrs', tax: '80C / Taxable', limit: '₹30L' }
 ];
 
 // --- Components ---
@@ -709,6 +736,17 @@ function CalcSlider({ label, min, max, step, val, unit = '', onChange }: any) {
 function Learn() {
   const [selectedBlog, setSelectedBlog] = useState<any>(null);
   const [selectedScheme, setSelectedScheme] = useState<any>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const filteredBlogs = BLOGS.filter(b => 
+    b.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    b.excerpt.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const filteredSchemes = SCHEMES.filter(s => 
+    s.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    s.benefit.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-8">
@@ -716,43 +754,60 @@ function Learn() {
         <h1 className="text-2xl font-bold">Knowledge Center</h1>
         <div className="relative w-full sm:w-80">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input className="input pl-10" placeholder="Search schemes, blogs..." />
+          <input 
+            className="input pl-10" 
+            placeholder="Search schemes, blogs..." 
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {BLOGS.map(b => (
-          <motion.div 
-            whileHover={{ y: -4 }} 
-            key={b.id} 
-            onClick={() => setSelectedBlog(b)}
-            className="card flex flex-col cursor-pointer group"
-          >
-            <div className="text-[10px] font-extrabold text-primary tracking-widest mb-2">BLOG • {b.time} READ</div>
-            <h3 className="text-lg font-bold mb-2 group-hover:text-primary transition-colors">{b.title}</h3>
-            <p className="text-sm text-gray-500 leading-relaxed mb-6 flex-1">{b.excerpt}</p>
-            <div className="flex items-center text-primary font-bold text-sm">
-              Read Article <ChevronRight className="w-4 h-4 ml-1" />
-            </div>
-          </motion.div>
-        ))}
+        {filteredBlogs.length > 0 ? (
+          filteredBlogs.map(b => (
+            <motion.div 
+              whileHover={{ y: -4 }} 
+              key={b.id} 
+              onClick={() => setSelectedBlog(b)}
+              className="card flex flex-col cursor-pointer group"
+            >
+              <div className="text-[10px] font-extrabold text-primary tracking-widest mb-2">BLOG • {b.time} READ</div>
+              <h3 className="text-lg font-bold mb-2 group-hover:text-primary transition-colors">{b.title}</h3>
+              <p className="text-sm text-gray-500 leading-relaxed mb-6 flex-1">{b.excerpt}</p>
+              <div className="flex items-center text-primary font-bold text-sm">
+                Read Article <ChevronRight className="w-4 h-4 ml-1" />
+              </div>
+            </motion.div>
+          ))
+        ) : (
+          <div className="col-span-full py-12 text-center text-gray-400">
+            No articles match your search.
+          </div>
+        )}
       </div>
 
       <h2 className="text-xl font-bold mt-12 mb-6">Government Schemes</h2>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        {SCHEMES.map(s => (
-          <div key={s.id} className="card p-5 border-l-4 border-l-emerald-500">
-            <h3 className="font-bold mb-1">{s.name}</h3>
-            <div className="text-xs text-emerald-600 font-bold mb-3">{s.stat}</div>
-            <p className="text-xs text-gray-500 line-clamp-2 mb-4">{s.benefit}</p>
-            <button 
-              onClick={() => setSelectedScheme(s)}
-              className="text-xs font-bold text-primary hover:underline"
-            >
-              View Summary
-            </button>
+        {filteredSchemes.length > 0 ? (
+          filteredSchemes.map(s => (
+            <div key={s.id} className="card p-5 border-l-4 border-l-emerald-500">
+              <h3 className="font-bold mb-1">{s.name}</h3>
+              <div className="text-xs text-emerald-600 font-bold mb-3">{s.stat}</div>
+              <p className="text-xs text-gray-500 line-clamp-2 mb-4">{s.benefit}</p>
+              <button 
+                onClick={() => setSelectedScheme(s)}
+                className="text-xs font-bold text-primary hover:underline"
+              >
+                View Summary
+              </button>
+            </div>
+          ))
+        ) : (
+          <div className="col-span-full py-8 text-center text-gray-400 font-medium">
+            No schemes found matching "{searchTerm}"
           </div>
-        ))}
+        )}
       </div>
 
       <AnimatePresence>
