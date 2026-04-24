@@ -16,8 +16,8 @@ import {
   Building2,
   CalendarDays,
   CheckCircle2,
-  MoreVertical,
-  X
+  X,
+  Trash2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { clsx, type ClassValue } from 'clsx';
@@ -589,14 +589,26 @@ function Goals({ goals, setGoals, showToast }: any) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {goals.map((g: Goal) => {
           const pct = Math.min(100, (g.saved / g.target) * 100);
+          const isCompleted = pct >= 100;
           return (
-            <motion.div layout key={g.id} className="card group hover:shadow-md transition-shadow">
+            <motion.div layout key={g.id} className="card group hover:shadow-md transition-shadow relative">
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-3">
-                  <div className={cn("w-2 h-2 rounded-full", g.priority === 'red' ? "bg-error" : g.priority === 'yellow' ? "bg-warning" : "bg-success")} />
+                  <div className={cn("w-2 h-2 rounded-full", isCompleted ? "bg-success" : g.priority === 'red' ? "bg-error" : g.priority === 'yellow' ? "bg-warning" : "bg-success")} />
                   <h3 className="font-semibold text-lg">{g.name}</h3>
                 </div>
-                <button className="text-gray-400 hover:text-gray-600"><MoreVertical className="w-5 h-5" /></button>
+                <div className="flex items-center gap-2">
+                  <button 
+                    onClick={() => {
+                      setGoals((prev: Goal[]) => prev.filter(x => x.id !== g.id));
+                      showToast(`${g.name} deleted successfully`);
+                    }}
+                    className="text-gray-400 hover:text-error transition-colors p-1"
+                    title="Delete goal"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
               <div className="space-y-4">
                 <div className="flex justify-between text-sm">
@@ -606,13 +618,22 @@ function Goals({ goals, setGoals, showToast }: any) {
                 <div className="progress">
                   <motion.span initial={{ width: 0 }} animate={{ width: `${pct}%` }} />
                 </div>
-                <div className="flex items-center justify-between text-xs text-gray-500 pt-2">
-                  <span>₹{fmtINR(g.monthly)} / month contribution</span>
-                  <button onClick={() => {
-                    const next = goals.map((x: any) => x.id === g.id ? { ...x, saved: Math.min(x.target, x.saved + x.monthly) } : x);
-                    setGoals(next);
-                    showToast(`Contribution successful for ${g.name}`);
-                  }} className="text-primary font-bold hover:underline">Add Funds</button>
+                <div className="flex items-center justify-between text-xs pt-2">
+                  {isCompleted ? (
+                    <span className="text-success font-bold flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3" /> Goal Achieved!
+                    </span>
+                  ) : (
+                    <span className="text-gray-500">₹{fmtINR(g.monthly)} / month contribution</span>
+                  )}
+                  
+                  {!isCompleted && (
+                    <button onClick={() => {
+                      const next = goals.map((x: any) => x.id === g.id ? { ...x, saved: Math.min(x.target, x.saved + x.monthly) } : x);
+                      setGoals(next);
+                      showToast(`Contribution successful for ${g.name}`);
+                    }} className="text-primary font-bold hover:underline">Add Funds</button>
+                  )}
                 </div>
               </div>
             </motion.div>
